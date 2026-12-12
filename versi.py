@@ -1,5 +1,5 @@
 # File ini diperbarui otomatis oleh rilis.py — jangan diedit manual kecuali REPO_GITHUB.
-VERSI = "1.0.0"
+VERSI = "1.1.0"
 
 # Repositori GitHub tempat file update diterbitkan (format "pemilik/nama-repo").
 # Kosongkan untuk mematikan update otomatis.

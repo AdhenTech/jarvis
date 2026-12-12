@@ -16,7 +16,7 @@ import psutil
 from PySide6.QtCore import QLineF, QObject, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (QAction, QColor, QConicalGradient, QFont, QIcon, QPainter, QPen,
                            QPixmap, QPolygonF, QRadialGradient)
-from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
+from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon, QWidget
 
 WARNA = {
     "standby": (0, 200, 255),
@@ -48,6 +48,7 @@ class Jembatan(QObject):
     s_sembunyi = Signal(int)
     s_keluar = Signal()
     s_notifikasi = Signal(str, str)
+    s_konfirmasi = Signal(str, str, object)
 
 
 class Antarmuka:
@@ -57,11 +58,25 @@ class Antarmuka:
         self.j = j
         self._menu = menu
 
-    def tambah_menu(self, label: str, fungsi):
-        """Tambah item di menu ikon tray. Panggil dari thread utama sebelum app.exec()."""
+    def tambah_menu(self, label: str, fungsi, centang: bool | None = None):
+        """Tambah item di menu ikon tray. Panggil dari thread utama sebelum app.exec().
+        Bila `centang` diisi, item menjadi kotak centang dan `fungsi(dicentang)` dipanggil."""
         if self._menu is not None:
-            aksi = QAction(label, self._menu, triggered=fungsi)
+            aksi = QAction(label, self._menu)
+            if centang is None:
+                aksi.triggered.connect(lambda _=False: fungsi())
+            else:
+                aksi.setCheckable(True)
+                aksi.setChecked(centang)
+                aksi.triggered.connect(fungsi)
             self._menu.insertAction(self._menu.actions()[-1], aksi)  # sebelum "Matikan JARVIS"
+
+    def konfirmasi(self, judul: str, pesan: str, batas_detik: int = 120) -> bool:
+        """Tampilkan dialog Ya/Tidak dan tunggu jawabannya (dipanggil dari thread asisten)."""
+        kotak = {"hasil": False, "selesai": threading.Event()}
+        self.j.s_konfirmasi.emit(judul, pesan, kotak)
+        kotak["selesai"].wait(batas_detik)
+        return kotak["hasil"]
 
     def notifikasi(self, judul: str, pesan: str): self.j.s_notifikasi.emit(judul, pesan)
 
@@ -90,6 +105,7 @@ class HUD(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setGeometry(QApplication.primaryScreen().availableGeometry())  # tanpa menutupi taskbar
+        self._kecualikan_dari_screenshot()
 
         self.t0 = time.monotonic()
         self.t = 0.0
@@ -120,6 +136,17 @@ class HUD(QWidget):
         j.s_protokol.connect(lambda n: self.log.append(f"{datetime.datetime.now():%H:%M:%S}  {n.upper()}"))
         j.s_sembunyi.connect(lambda ms: self._hide.start(ms))
         j.s_keluar.connect(self.on_keluar)
+
+    def _kecualikan_dari_screenshot(self):
+        """Hologram tetap terlihat oleh Anda, tapi tidak ikut tertangkap saat JARVIS melihat layar."""
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            WDA_EXCLUDEFROMCAPTURE = 0x11  # Windows 10 versi 2004 ke atas
+            ctypes.windll.user32.SetWindowDisplayAffinity(int(self.winId()), WDA_EXCLUDEFROMCAPTURE)
+        except Exception:
+            pass
 
     # ---------- reaksi terhadap asisten ----------
     def on_tampil(self):
@@ -500,6 +527,16 @@ def buat_hud():
     tray.setContextMenu(menu)
     tray.show()
     j.s_notifikasi.connect(lambda judul, pesan: tray.showMessage(judul, pesan, _ikon(), 6000))
+
+    def tanya(judul, pesan, kotak):
+        box = QMessageBox(QMessageBox.Warning, judul, pesan, QMessageBox.Yes | QMessageBox.No)
+        box.setWindowFlag(Qt.WindowStaysOnTopHint, True)
+        box.setDefaultButton(QMessageBox.No)
+        box.button(QMessageBox.Yes).setText("Izinkan")
+        box.button(QMessageBox.No).setText("Tolak")
+        kotak["hasil"] = box.exec() == QMessageBox.Yes
+        kotak["selesai"].set()
+    j.s_konfirmasi.connect(tanya)
     app.setWindowIcon(_ikon())
     app._jarvis_refs = (j, hud, tray, menu)  # cegah objek dihapus garbage collector
     return app, Antarmuka(j, menu)

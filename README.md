@@ -11,6 +11,31 @@ Asisten suara ala JARVIS di Iron Man, untuk Windows. Otaknya Claude (Anthropic).
 - Menyimpan dan membacakan catatan / pengingat
 - Mengatur volume, mengunci layar, mematikan / restart (dengan konfirmasi)
 
+## Mode kendali penuh
+JARVIS bisa mengerjakan hampir apa pun di laptop yang Anda suruh, dengan dua cara:
+- **Perintah Windows (PowerShell)**: mengelola file dan folder, membuka atau menutup program, mengubah
+  pengaturan, memasang aplikasi lewat winget, melihat info jaringan, dan lain-lain.
+- **Melihat dan mengoperasikan layar**: JARVIS mengambil screenshot, lalu menggerakkan mouse, mengklik,
+  mengetik, menekan tombol, dan menggulir. Cara ini dipakai untuk aplikasi yang harus dioperasikan lewat
+  tampilannya. Hologram tidak ikut tertangkap screenshot, jadi tidak mengganggu penglihatan JARVIS.
+
+Contoh: *"Jarvis, buat folder Tugas di Desktop dan pindahkan semua PDF ke sana"*, *"Jarvis, buka Word
+dan ketik surat izin sakit"*, *"Jarvis, nyalakan mode gelap"*, *"Jarvis, tutup semua jendela Chrome"*.
+
+**Pengaman:**
+- Perintah berbahaya (menghapus, menimpa, memindahkan, mematikan program, menginstal, mengubah
+  registry atau pengaturan, mengunduh skrip) selalu memunculkan **dialog izin**. JARVIS hanya
+  menjalankannya kalau Anda klik *Izinkan*. Kalau tidak dijawab dalam 2 menit, dianggap ditolak.
+- Sebelum menghapus, mengirim pesan, atau membeli sesuatu lewat layar, JARVIS diminta bertanya dulu.
+- JARVIS tidak akan mengetik kata sandi atau nomor kartu. Itu tetap Anda yang mengetik.
+- **Rem darurat:** geser mouse ke **pojok kiri atas layar**, atau klik kanan ikon tray → *Hentikan aksi*.
+- JARVIS berjalan sebagai pengguna biasa, bukan admin. Tugas yang butuh hak admin akan memunculkan
+  jendela UAC Windows untuk Anda setujui sendiri.
+- Mode ini bisa dimatikan kapan saja: klik kanan ikon tray → hilangkan centang *Mode kendali penuh*.
+
+Tugas lewat layar memakai lebih banyak token, karena setiap screenshot ikut dikirim. Satu tugas
+bertahap bisa memakan sekitar $0,05–0,50, tergantung panjangnya.
+
 ## Tampilan hologram (HUD)
 Saat Anda memanggil "Jarvis", muncul hologram transparan di atas layar. Hologram ini tidak menghalangi
 klik, jadi Anda tetap bisa memakai aplikasi di bawahnya:
