@@ -1,0 +1,8 @@
+anthropic
+SpeechRecognition
+PyAudio
+edge-tts
+pygame
+pyttsx3
+psutil
+PySide6-Essentials

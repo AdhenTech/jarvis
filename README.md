@@ -1,0 +1,107 @@
+# J.A.R.V.I.S. — Asisten AI Pribadi
+
+Asisten suara ala JARVIS di Iron Man, untuk Windows. Otaknya Claude (Anthropic).
+
+## Yang bisa dilakukan
+- Diajak ngobrol pakai suara (Bahasa Indonesia), menjawab dengan suara pria yang natural
+- Membuka aplikasi: notepad, kalkulator, chrome, word, excel, spotify, vscode, dll.
+- Membuka situs web, mencari di Google / YouTube
+- Mencari info terbaru di internet sendiri (berita, cuaca, kurs, dll.)
+- Melaporkan kondisi laptop: baterai, CPU, RAM, disk
+- Menyimpan dan membacakan catatan / pengingat
+- Mengatur volume, mengunci layar, mematikan / restart (dengan konfirmasi)
+
+## Tampilan hologram (HUD)
+Saat Anda memanggil "Jarvis", muncul hologram transparan di atas layar. Hologram ini tidak menghalangi
+klik, jadi Anda tetap bisa memakai aplikasi di bawahnya:
+- Reaktor bercahaya di tengah dengan cincin berputar, sapuan radar, dan visualizer suara
+- Warnanya berubah sesuai status: **biru** saat mendengar atau berbicara, **oranye** saat berpikir
+- Panel kiri: jam, tanggal, CPU, RAM, disk, baterai (merah bila kritis), dan log perintah
+- Panel kanan: ucapan Anda dan jawaban JARVIS dengan efek mesin ketik
+- Bunyi "ting" saat JARVIS terpanggil. Hologram memudar sendiri bila Anda diam beberapa detik.
+- Setelah dipanggil sekali, Anda bisa langsung memberi perintah lanjutan tanpa menyebut "Jarvis" lagi
+- Ikon JARVIS di system tray (pojok kanan bawah): klik kanan untuk Tampilkan / Sembunyikan / Matikan
+
+Ingin melihat hologramnya tanpa mikrofon atau API? Klik dua kali **`lihat_hologram.bat`** untuk demo ±25 detik.
+
+## Pasang sebagai software (disarankan)
+
+1. Jalankan **`dist_installer\JARVIS-Setup-<versi>.exe`**, lalu klik Next sampai selesai.
+   - Tidak butuh hak admin. JARVIS dipasang di `%LOCALAPPDATA%\Programs\JARVIS`.
+   - Pilihan: ikon di Desktop, dan **jalankan otomatis saat Windows menyala**.
+   - Setelah terpasang, JARVIS ada di Start Menu dan bisa di-uninstall dari *Settings → Apps*.
+2. Saat pertama dibuka, JARVIS meminta **API key Claude** (dari console.anthropic.com → *API Keys*).
+   Kunci disimpan di `%APPDATA%\JARVIS\config.json`. Untuk menggantinya: klik kanan ikon tray → *Ganti API key*.
+   Kalau sudah login dengan `ant auth login`, kosongkan saja isiannya.
+3. JARVIS berjalan di latar dengan ikon di system tray. Klik kanan ikon itu untuk:
+   *Ketik perintah*, *Cek update sekarang*, *Tentang*, atau *Matikan JARVIS*.
+
+Catatan, data, dan log (`jarvis.log`) tersimpan di `%APPDATA%\JARVIS`, jadi tidak hilang saat update.
+
+### Update otomatis
+JARVIS mengecek update saat dibuka dan setiap 6 jam. Kalau ada versi baru:
+1. JARVIS mengunduh installer versi baru dari GitHub Releases.
+2. Sidik jari SHA-256 dicocokkan, sehingga file rusak atau palsu tidak pernah dijalankan.
+3. Installer memasang versi baru diam-diam, lalu JARVIS terbuka kembali sendiri.
+
+**Cara menerbitkan update** (untuk Anda sebagai pembuat), dari folder ini:
+```powershell
+.venv\Scripts\python rilis.py 1.0.1 -c "Tambah fitur baru" --terbitkan
+```
+Perintah itu menaikkan versi, mengemas ulang aplikasi, membuat installer + `latest.json`,
+lalu mengunggahnya ke repo GitHub yang tertulis di `versi.py` (`REPO_GITHUB`). Semua JARVIS
+yang sudah terpasang akan memperbarui diri otomatis.
+Tanpa `--terbitkan`, perintah itu hanya membuat installer di `dist_installer\`.
+
+Yang dibutuhkan untuk membuat installer: Inno Setup (`winget install JRSoftware.InnoSetup`),
+plus GitHub CLI yang sudah login (`gh auth login`) bila ingin menerbitkan.
+
+## Menjalankan dari kode (untuk pengembangan)
+
+1. **Hubungkan ke Claude.** Pilih salah satu:
+   - Login lewat browser (paling mudah): pasang Anthropic CLI lalu jalankan `ant auth login`
+     dengan akun Claude Console (console.anthropic.com — beda dengan akun claude.ai).
+   - Atau buat API key di console.anthropic.com → *API Keys*, lalu simpan di Windows:
+     ```powershell
+     setx ANTHROPIC_API_KEY "sk-ant-...kunci-anda..."
+     ```
+     Tutup lalu buka lagi terminal setelah `setx`.
+
+   Pemakaian API dikenakan biaya sesuai token (bayar per pemakaian di Console).
+
+2. **Jalankan** dengan klik dua kali `jalankan_jarvis.bat`.
+   Pertama kali akan memasang library yang dibutuhkan (butuh internet, beberapa menit).
+
+## Cara pakai
+- Ucapkan **"Jarvis, ..."** lalu perintah Anda, misalnya:
+  - "Jarvis, jam berapa sekarang?"
+  - "Jarvis, buka YouTube dan cari lagu Coldplay"
+  - "Jarvis, berapa baterai laptop saya?"
+  - "Jarvis, catat besok rapat jam 9"
+  - "Jarvis, berita teknologi hari ini apa?"
+- Ucapkan **"Jarvis, sampai jumpa"** untuk mematikan.
+
+Pilihan lain (jalankan lewat terminal di folder ini):
+
+| Perintah | Fungsi |
+|---|---|
+| `jalankan_jarvis.bat --teks` | Mode ketik, tanpa mikrofon |
+| `jalankan_jarvis.bat --tanpa-wake-word` | Tidak perlu menyebut "Jarvis" setiap kali |
+| `jalankan_jarvis.bat --bisu` | Jawaban hanya tulisan |
+| `jalankan_jarvis.bat --tanpa-hud` | Tanpa tampilan hologram |
+
+## Kustomisasi
+- Ganti panggilan "Tuan": `setx JARVIS_NAMA "Bos"`
+- Ganti suara (mis. suara wanita): `setx JARVIS_SUARA "id-ID-GadisNeural"`
+  atau suara Inggris ala film: `en-GB-RyanNeural`
+- Ganti warna hologram: edit `WARNA` di `hud.py` (mis. merah-emas `(255, 60, 40)`)
+- Tambah aplikasi: edit kamus `APLIKASI` di `jarvis.py`
+- Tambah kemampuan baru: tambahkan entri di `TOOLS` dan logikanya di `jalankan_tool()`
+
+## Masalah umum
+- **Mikrofon tidak terdeteksi** → cek *Settings → Privacy → Microphone*, izinkan aplikasi desktop.
+- **Gagal install PyAudio** → jalankan `pip install pipwin` lalu `pipwin install pyaudio`,
+  atau pakai `--teks` dulu.
+- **"Kunci API belum diatur"** → klik kanan ikon tray → *Ganti API key* (versi terinstal),
+  atau ulangi langkah 1 di bagian pengembangan.
+- **JARVIS terinstal tidak merespons** → lihat log di `%APPDATA%\JARVIS\jarvis.log`.
