@@ -11,6 +11,21 @@ Asisten suara ala JARVIS di Iron Man, untuk Windows. Otaknya Claude (Anthropic).
 - Menyimpan dan membacakan catatan / pengingat
 - Mengatur volume, mengunci layar, mematikan / restart (dengan konfirmasi)
 
+## Dua otak: lokal gratis + Claude hemat
+JARVIS memakai dua otak supaya biayanya hampir nol:
+- **Otak lokal (gratis selamanya):** model `qwen2.5:3b` yang berjalan di laptop Anda lewat
+  [Ollama](https://ollama.com). Model ini menangani perintah sehari-hari: jam, membuka aplikasi dan situs,
+  volume, baterai, catatan, perintah Windows sederhana. Tidak butuh internet atau saldo.
+- **Otak Claude (Haiku 5.5, model Claude termurah):** hanya dipakai untuk tugas sulit, yaitu mengoperasikan
+  layar, mencari info terbaru di internet, menulis atau menerjemahkan, dan tugas rumit. Satu perintah
+  biasanya kurang dari Rp 10.
+- **Saldo Claude habis?** JARVIS otomatis beralih ke otak lokal dan tetap bisa dipakai.
+- **Mau 100% gratis?** Klik kanan ikon tray, lalu centang *Hemat: otak lokal saja*. Anda juga bisa
+  mengosongkan API key saat diminta.
+
+Saat pertama kali dibuka, JARVIS menawarkan pemasangan otak lokal: Ollama ditambah model sekitar 2 GB,
+sekali saja. Di laptop tanpa kartu grafis, otak lokal butuh beberapa detik per jawaban.
+
 ## Mode kendali penuh
 JARVIS bisa mengerjakan hampir apa pun di laptop yang Anda suruh, dengan dua cara:
 - **Perintah Windows (PowerShell)**: mengelola file dan folder, membuka atau menutup program, mengubah
@@ -130,3 +145,15 @@ Pilihan lain (jalankan lewat terminal di folder ini):
 - **"Kunci API belum diatur"** → klik kanan ikon tray → *Ganti API key* (versi terinstal),
   atau ulangi langkah 1 di bagian pengembangan.
 - **JARVIS terinstal tidak merespons** → lihat log di `%APPDATA%\JARVIS\jarvis.log`.
+
+## Mengatasi masalah
+
+### JARVIS tidak mendengar saat dipanggil "Halo Jarvis"
+- JARVIS otomatis memilih mikrofon yang benar-benar menangkap suara. Mikrofon virtual yang tidak
+  tersambung (misalnya WO Mic) dan Stereo Mix dilewati.
+- Klik kanan ikon tray → **Pilih mikrofon...** untuk memilih sendiri. Bicaralah saat daftar dibuka;
+  mikrofon yang benar akan bertanda "ADA" sinyal.
+- Kalau layar laptop ditutup (memakai monitor luar), mikrofon bawaan ikut tertutup. Pakai headset,
+  mikrofon USB, atau buka layar laptopnya.
+- Mikrofon kini mendengar terus-menerus tanpa jeda. JARVIS juga mengenali ejaan mirip seperti
+  "Jervis" atau "Travis".
